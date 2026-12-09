@@ -30,23 +30,23 @@ export default function Savings() {
 
       {/* Top stat cards */}
       <div className="stat-cards">
-        <div className="stat-card">
+        <div className="stat-card stat-card-teal">
           <span className="stat-label">Savings Capacity</span>
-          <span className="stat-value" style={{ color: capacityColor, fontSize: 20 }}>
+          <span className="stat-value" style={{ fontSize: 20 }}>
             {data.savings_capacity >= 0 ? '+' : ''}₹{data.savings_capacity.toLocaleString()}
           </span>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-card-teal">
           <span className="stat-label">Savings Rate</span>
-          <span className="stat-value" style={{ color: rateColor, fontSize: 20 }}>
+          <span className="stat-value" style={{ fontSize: 20 }}>
             {data.savings_rate_pct.toFixed(1)}%
           </span>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-card-teal">
           <span className="stat-label">Monthly Expense</span>
           <span className="stat-value" style={{ fontSize: 20 }}>₹{data.monthly_expense.toLocaleString()}</span>
         </div>
-        <div className="stat-card">
+        <div className="stat-card stat-card-teal">
           <span className="stat-label">Total Budget</span>
           <span className="stat-value" style={{ fontSize: 20 }}>₹{data.total_budget.toLocaleString()}</span>
         </div>
@@ -56,10 +56,20 @@ export default function Savings() {
       {data.recommendations.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
           {data.recommendations.map((r, i) => {
-            const bg = r.startsWith('✅') ? '#22c55e' : r.startsWith('⚠️') ? '#f97316' : '#3b82f6'
+            const isSuccess = r.startsWith('✅')
+            const isWarning = r.startsWith('⚠️')
+            const bg = isSuccess ? 'rgba(22,163,74,0.1)' : isWarning ? 'rgba(13,148,136,0.1)' : 'rgba(5,150,105,0.1)'
+            const border = isSuccess ? 'rgba(22,163,74,0.3)' : isWarning ? 'rgba(13,148,136,0.3)' : 'rgba(5,150,105,0.3)'
+            const color = isSuccess ? '#16A34A' : isWarning ? '#0D9488' : '#059669'
+            const icon = isSuccess
+              ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              : isWarning
+              ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            const text = r.replace(/^(✅|⚠️|ℹ️)\s*/, '')
             return (
-              <div key={i} style={{ background: bg, borderRadius: 8, padding: '10px 14px', color: '#000', fontWeight: 600, fontSize: 13 }}>
-                {r}
+              <div key={i} style={{ background: bg, border: `1px solid ${border}`, borderRadius: 8, padding: '10px 14px', color, fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
+                {icon}{text}
               </div>
             )
           })}
@@ -161,8 +171,9 @@ export default function Savings() {
                     {!g.feasible && g.suggestion?.message && (
                       <tr>
                         <td colSpan={5} style={{ fontSize: 12, paddingTop: 0, paddingBottom: 8 }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fbbf24', border: '1px solid #f59e0b', borderRadius: 6, padding: '4px 10px', color: '#000', fontWeight: 600 }}>
-                            💡 {g.suggestion.message}
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(5,150,105,0.1)', border: '1px solid rgba(5,150,105,0.25)', borderRadius: 6, padding: '4px 10px', color: '#059669', fontWeight: 600 }}>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            {g.suggestion.message}
                           </span>
                         </td>
                       </tr>

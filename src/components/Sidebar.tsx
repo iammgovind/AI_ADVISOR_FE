@@ -1,54 +1,24 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth'
 import { logout as logoutRequest } from '../api/auth'
-import { useState, useEffect, useRef } from 'react'
-import { getNotifications, type Notification } from '../api/notifications'
+import { useState, useEffect } from 'react'
 import { getMe, updateMe } from '../api/users'
 
-const alertColor: Record<string, string> = {
-  exceeded: 'var(--danger)',
-  warning: '#f59e0b',
-  info: '#22d3ee',
-}
-
 const links = [
-  { to: '/dashboard', label: '📊 Dashboard' },
-  { to: '/expenses', label: '💸 Expenses' },
-  { to: '/budgets', label: '🎯 Budgets' },
-  { to: '/goals', label: '🏆 Goals' },
-  { to: '/investments', label: '💼 Investments' },
-  // { to: '/advisor', label: '🤖 AI Advisor' },        // hidden: unified into /chat
-  { to: '/chat', label: '💬 AI Chat' },
-  // { to: '/agent', label: '🧠 Research Agent' },      // hidden: unified into /chat
-  // { to: '/multi-agent', label: '🤖 Multi-Agent Advisor' }, // hidden: unified into /chat
-  { to: '/risk', label: '🛡️ Risk Assessment' },
-  { to: '/savings', label: '💰 Savings Plan' },
-  { to: '/analytics', label: '📈 Analytics' },
+  { to: '/dashboard', label: 'Dashboard', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> },
+  { to: '/expenses', label: 'Expenses', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 6v2m0 8v2"/></svg> },
+  { to: '/budgets', label: 'Budgets', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><path d="M22 2 12 12"/></svg> },
+  { to: '/goals', label: 'Goals', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> },
+  { to: '/investments', label: 'Investments', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> },
+  { to: '/chat', label: 'AI Chat', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> },
+  { to: '/risk', label: 'Risk', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
+  { to: '/savings', label: 'Savings', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg> },
+  { to: '/analytics', label: 'Analytics', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> },
 ]
 
 export default function Sidebar() {
   const { user, setUser, logout: clearSession } = useAuthStore()
   const navigate = useNavigate()
-  const [notifications, setNotifications] = useState<Notification[]>([])
-  const [readKeys, setReadKeys] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem('notif_read') ?? '[]')))
-  const [showNotif, setShowNotif] = useState(false)
-  const bellRef = useRef<HTMLDivElement>(null)
-
-  const notifKey = (n: Notification) => `${n.type}:${n.message}`
-  const unreadCount = notifications.filter(n => !readKeys.has(notifKey(n))).length
-
-  const markAllRead = () => {
-    const keys = notifications.map(notifKey)
-    const next = new Set([...readKeys, ...keys])
-    setReadKeys(next)
-    localStorage.setItem('notif_read', JSON.stringify([...next]))
-  }
-
-  const markOneRead = (n: Notification) => {
-    const next = new Set([...readKeys, notifKey(n)])
-    setReadKeys(next)
-    localStorage.setItem('notif_read', JSON.stringify([...next]))
-  }
   const [editIncome, setEditIncome] = useState(false)
   const [incomeVal, setIncomeVal] = useState('')
 
@@ -66,139 +36,76 @@ export default function Sidebar() {
     setEditIncome(false)
   }
 
-  const fetchNotifications = () =>
-    getNotifications()
-      .then((all) => {
-        const critical = all.filter((n) => n.alert === 'exceeded' || n.alert === 'warning')
-        setNotifications((prev) => {
-          const prevCount = prev.filter((n) => n.alert === 'exceeded' || n.alert === 'warning').length
-          if (critical.length > prevCount) {
-            const newest = critical[0]
-            const color = newest.alert === 'exceeded' ? '#e68260' : '#e8ae4a'
-            const toast = document.createElement('div')
-            toast.textContent = newest.message
-            Object.assign(toast.style, {
-              position: 'fixed', bottom: '24px', right: '24px', zIndex: '9999',
-              background: color, color: '#fff', padding: '12px 18px',
-              borderRadius: '10px', fontWeight: '600', fontSize: '14px',
-              boxShadow: '0 8px 24px #0005', animation: 'none',
-            })
-            document.body.appendChild(toast)
-            setTimeout(() => toast.remove(), 4000)
-          }
-          return all
-        })
-      })
-      .catch(() => {})
-
-  useEffect(() => {
-    fetchNotifications()
-    const interval = setInterval(fetchNotifications, 30000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (bellRef.current && !bellRef.current.contains(e.target as Node)) setShowNotif(false)
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
-
   const handleLogout = async () => {
-    try {
-      await logoutRequest()
-    } finally {
-      clearSession()
-      navigate('/login')
-    }
+    try { await logoutRequest() } finally { clearSession(); navigate('/login') }
   }
 
   const initials = user?.full_name
-    ?.split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase() ?? 'U'
+    ?.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase() ?? 'U'
 
   return (
     <aside className="sidebar">
+      {/* Brand */}
       <div className="sidebar-brand">
-        FinanceAI
-      </div>
-      <div ref={bellRef} style={{ position: 'fixed', top: 20, right: 28, zIndex: 1000 }}>
-          <button
-            onClick={() => setShowNotif((v) => !v)}
-            style={{ background: '#d4e8d7', border: 'none', borderRadius: '50%', width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 18, position: 'relative', padding: 0, boxShadow: '0 2px 10px rgba(0,0,0,0.2)' }}
-            title="Notifications"
-          >
-            🔔
-            {unreadCount > 0 && (
-              <span style={{ position: 'absolute', top: -4, right: -4, background: 'var(--danger)', color: '#fff', borderRadius: '50%', fontSize: 10, width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
-                {unreadCount}
-              </span>
-            )}
-          </button>
-          {showNotif && (
-            <div style={{ position: 'absolute', right: 0, top: '110%', width: 300, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, zIndex: 999, boxShadow: '0 8px 32px #0006', maxHeight: 400, overflowY: 'auto' }}>
-              <div style={{ padding: '10px 14px', fontWeight: 600, borderBottom: '1px solid var(--border)', fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span>Notifications</span>
-                {unreadCount > 0 && <button onClick={(e) => { e.stopPropagation(); markAllRead() }} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-muted)', cursor: 'pointer' }}>Mark all read</button>}
-              </div>
-              {notifications.length === 0 && <p style={{ padding: 14, color: 'var(--text-muted)', fontSize: 13 }}>All clear!</p>}
-              {notifications.map((n, i) => {
-                const isRead = readKeys.has(notifKey(n))
-                return (
-                  <div key={i} onClick={() => markOneRead(n)} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 2, opacity: isRead ? 0.45 : 1, cursor: 'pointer', background: isRead ? 'transparent' : 'rgba(255,255,255,0.03)' }}>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: alertColor[n.alert] }}>{n.message}</span>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{n.detail}</span>
-                  </div>
-                )
-              })}
-            </div>
-          )}
+        <div className="sidebar-brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#042F35" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </div>
+        <div className="sidebar-brand-text">
+          <span className="sidebar-brand-name">FinanceAI</span>
+          <span className="sidebar-brand-sub">Agentic AI Finance</span>
+        </div>
+      </div>
+
+      {/* Nav */}
       <nav>
         {links.map((l) => (
           <NavLink key={l.to} to={l.to} className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-            {l.label}
+            {({ isActive }) => (
+              <>
+                <span style={{ width: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{l.icon}</span>
+                <span style={isActive ? {
+                  color: '#042F35', fontWeight: 700, WebkitTextFillColor: '#042F35',
+                } : {
+                  background: 'linear-gradient(90deg,#a8f0e0,#fff,#2FFFD0,#fff,#a8f0e0)',
+                  backgroundSize: '300% auto',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                  animation: 'nav-shimmer 4s linear infinite',
+                }}>{l.label}</span>
+              </>
+            )}
           </NavLink>
         ))}
-        {/* user?.role === 'admin' && (
-          <NavLink to="/users" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-            👥 Users
-          </NavLink>
-        ) */}
       </nav>
+
+      {/* Footer */}
       <div className="sidebar-footer">
-        <div style={{ marginBottom: 10, fontSize: 12 }}>
+        <div style={{ marginBottom: 8, fontSize: 12 }}>
           {editIncome ? (
             <form onSubmit={handleSaveIncome} style={{ display: 'flex', gap: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 7, padding: '0 8px', flex: 1 }}>
-                <span style={{ color: '#8fb4a8', fontSize: 13 }}>₹</span>
+              <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '0 8px', flex: 1 }}>
+                <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 13 }}>₹</span>
                 <input
-                  type="text"
-                  inputMode="decimal"
-                  value={incomeVal}
+                  type="text" inputMode="decimal" value={incomeVal}
                   onChange={(e) => setIncomeVal(e.target.value.replace(/[^0-9.]/g, ''))}
-                  placeholder="Monthly income"
-                  autoFocus
-                  style={{ background: 'transparent', border: 'none', outline: 'none', color: '#f0f7f1', fontSize: 12, padding: '6px 4px', width: '100%' }}
+                  placeholder="Monthly income" autoFocus
+                  style={{ background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: 12, padding: '6px 4px', width: '100%', boxShadow: 'none' }}
                 />
               </div>
               <button type="submit" style={{ padding: '4px 10px', fontSize: 12, borderRadius: 7 }}>✓</button>
-              <button type="button" onClick={() => setEditIncome(false)} style={{ padding: '4px 8px', fontSize: 12, borderRadius: 7, background: 'transparent', border: '1px solid rgba(255,255,255,0.18)', color: '#a9c3b8' }}>✕</button>
+              <button type="button" onClick={() => setEditIncome(false)} style={{ padding: '4px 8px', fontSize: 12, borderRadius: 7, background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.4)', transform: 'none', boxShadow: 'none' }}>✕</button>
             </form>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#8fb4a8' }}>
-              <span>Income: <strong style={{ color: '#f0f7f1' }}>{user?.monthly_income ? `₹${Number(user.monthly_income).toLocaleString()}` : 'Not set'}</strong></span>
-              <button onClick={() => setEditIncome(true)} style={{ background: 'transparent', border: 'none', color: '#8fb4a8', fontSize: 12, padding: '2px 6px', cursor: 'pointer' }}>✏️</button>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'rgba(255,255,255,0.4)' }}>
+              <span style={{ fontSize: 11 }}>Income: <strong style={{ color: 'rgba(255,255,255,0.75)' }}>{user?.monthly_income ? `₹${Number(user.monthly_income).toLocaleString()}` : 'Not set'}</strong></span>
+              <button onClick={() => setEditIncome(true)} style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.4)', fontSize: 12, padding: '2px 6px', cursor: 'pointer', transform: 'none', boxShadow: 'none' }}>✏️</button>
             </div>
           )}
         </div>
         <div className="account-row">
-          <NavLink to="/profile" title="My Profile" style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1, textDecoration: 'none', color: 'inherit' }}>
-            <span className="account-avatar" aria-hidden="true">{initials}</span>
+          <NavLink to="/profile" style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1, textDecoration: 'none', color: 'inherit' }}>
+            <span className="account-avatar">{initials}</span>
             <div className="account-details">
               <span className="user-name">{user?.full_name}</span>
               <span className="user-role">My Profile</span>

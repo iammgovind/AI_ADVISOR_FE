@@ -45,7 +45,7 @@ export default function Chat() {
   }
 
   return (
-    <div className="page advisor-page">
+    <div className="page advisor-page" style={{ height: '100%' }}>
       <div className="page-header">
         <h2>💬 AI Chat</h2>
         {messages.length > 0 && (

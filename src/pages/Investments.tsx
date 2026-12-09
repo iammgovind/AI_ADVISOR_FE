@@ -90,22 +90,22 @@ export default function Investments() {
       {portfolio && (
         <>
           <div className="stat-cards">
-            <div className="stat-card">
+            <div className="stat-card stat-card-teal">
               <span className="stat-label">Invested</span>
               <span className="stat-value">₹{portfolio.total_invested.toLocaleString()}</span>
             </div>
-            <div className="stat-card">
+            <div className="stat-card stat-card-teal">
               <span className="stat-label">Current Value</span>
               <span className="stat-value">₹{portfolio.current_value.toLocaleString()}</span>
             </div>
-            <div className="stat-card">
+            <div className="stat-card stat-card-teal">
               <span className="stat-label">P&L</span>
-              <span className="stat-value" style={{ color: plColor(portfolio.total_profit_loss), fontSize: 20 }}>
+              <span className="stat-value" style={{ fontSize: 20 }}>
                 {portfolio.total_profit_loss >= 0 ? '+' : ''}₹{portfolio.total_profit_loss.toLocaleString()}
                 <span style={{ fontSize: 13, marginLeft: 6 }}>({portfolio.total_profit_loss_pct.toFixed(2)}%)</span>
               </span>
             </div>
-            <div className="stat-card">
+            <div className="stat-card stat-card-teal">
               <span className="stat-label">Holdings</span>
               <span className="stat-value">{portfolio.total_holdings}</span>
             </div>
