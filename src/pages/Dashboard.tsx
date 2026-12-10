@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts'
 import { getDashboard, type DashboardData } from '../api/dashboard'
 import { useAuthStore } from '../store/auth'
-import robotImg from '../images/Robot.png'
+import robotImg from '../images/DashbordRobot.png'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const COLORS = ['#059669','#0D9488','#D97706','#6366F1','#DC2626','#06B6D4','#F97316','#10B981']
@@ -123,15 +123,25 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <img src={robotImg} alt="AI Robot" style={{
-          height: 130, width: 'auto', flexShrink: 0,
-          objectFit: 'contain', position: 'relative', zIndex: 1,
-          filter: 'drop-shadow(0 0 24px rgba(47,255,208,0.45))',
-          animation: 'robot-float 4s ease-in-out infinite',
-          transformStyle: 'preserve-3d',
-          perspective: '400px',
-          userSelect: 'none',
-        }} />
+        <div style={{ position: 'relative', flexShrink: 0, zIndex: 1 }}>
+          {/* Spark glow rings */}
+          <div style={{ position: 'absolute', inset: -28, borderRadius: '50%', background: 'radial-gradient(circle,rgba(47,255,208,0.22) 0%,rgba(47,255,208,0.05) 60%,transparent 100%)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', inset: -12, borderRadius: '50%', border: '1.5px solid rgba(47,255,208,0.3)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', inset: -44, borderRadius: '50%', border: '1px solid rgba(47,255,208,0.1)', pointerEvents: 'none' }} />
+          {/* Spark dots */}
+          <div style={{ position: 'absolute', top: 0, right: -4, width: 7, height: 7, borderRadius: '50%', background: '#2FFFD0', boxShadow: '0 0 8px #2FFFD0', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', bottom: 8, left: -6, width: 5, height: 5, borderRadius: '50%', background: '#00DFA2', boxShadow: '0 0 6px #00DFA2', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', top: '40%', right: -10, width: 4, height: 4, borderRadius: '50%', background: '#2FFFD0', boxShadow: '0 0 5px #2FFFD0', pointerEvents: 'none' }} />
+          <img src={robotImg} alt="AI Robot" style={{
+            height: 130, width: 'auto',
+            objectFit: 'contain', position: 'relative', zIndex: 1,
+            filter: 'drop-shadow(0 0 24px rgba(47,255,208,0.45))',
+            animation: 'robot-float 4s ease-in-out infinite',
+            transformStyle: 'preserve-3d',
+            perspective: '400px',
+            userSelect: 'none',
+          }} />
+        </div>
       </div>
 
       {!data ? (

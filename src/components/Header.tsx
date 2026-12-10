@@ -76,34 +76,36 @@ export default function Header() {
       boxShadow: '0 1px 4px rgba(4,47,53,0.15)',
     }}>
       <div ref={bellRef} style={{ position: 'relative' }}>
-        <button
-          onClick={() => setShowNotif((v) => !v)}
-          style={{
-            background: 'linear-gradient(135deg,#042F35,#0D9488)',
-            border: '1.5px solid rgba(47,255,208,0.3)',
-            borderRadius: 8, width: 30, height: 30,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            cursor: 'pointer', position: 'relative', padding: 0,
-            boxShadow: '0 2px 8px rgba(4,47,53,0.25)',
-          }}
-          title="Notifications"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2FFFD0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-          </svg>
+        <div style={{ position: 'relative', display: 'inline-flex' }}>
+          <button
+            onClick={() => setShowNotif((v) => !v)}
+            style={{
+              background: 'linear-gradient(135deg,#042F35,#0D9488)',
+              border: '1.5px solid rgba(47,255,208,0.3)',
+              borderRadius: 8, width: 30, height: 30,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              cursor: 'pointer', padding: 0,
+              boxShadow: '0 2px 8px rgba(4,47,53,0.25)',
+            }}
+            title="Notifications"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2FFFD0" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </button>
           {unreadCount > 0 && (
             <span style={{
-              position: 'absolute', top: -4, right: -4,
+              position: 'absolute', top: -5, right: -5,
               background: '#DC2626', color: '#fff', borderRadius: '50%',
-              fontSize: 9, width: 16, height: 16,
+              fontSize: 9, width: 16, height: 16, zIndex: 10,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 700, border: '2px solid #fff',
+              fontWeight: 700, border: '2px solid #034744', pointerEvents: 'none',
             }}>
               {unreadCount}
             </span>
           )}
-        </button>
+        </div>
 
         {showNotif && (
           <div style={{

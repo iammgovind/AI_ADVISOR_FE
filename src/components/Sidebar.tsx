@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth'
 import { logout as logoutRequest } from '../api/auth'
 import { useState, useEffect } from 'react'
+import robotImg from '../images/Robot.png'
 import { getMe, updateMe } from '../api/users'
 
 const links = [
@@ -105,7 +106,12 @@ export default function Sidebar() {
         </div>
         <div className="account-row">
           <NavLink to="/profile" style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1, textDecoration: 'none', color: 'inherit' }}>
-            <span className="account-avatar">{initials}</span>
+            <img src={robotImg} alt="avatar" style={{
+              width: 32, height: 32, borderRadius: '50%',
+              objectFit: 'cover', flexShrink: 0,
+              border: '2px solid rgba(47,255,208,0.5)',
+              background: 'linear-gradient(135deg,#042F35,#0D9488)',
+            }} />
             <div className="account-details">
               <span className="user-name">{user?.full_name}</span>
               <span className="user-role">My Profile</span>

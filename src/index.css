@@ -574,3 +574,12 @@ button:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 16px
 .btn-icon:hover { opacity: 1; transform: none; box-shadow: none; }
 .logout-btn::after { display: none; }
 .tab::after { display: none; }
+
+@media (max-width: 768px) {
+  .auth-left-panel { display: none !important; }
+}
+
+button { overflow: visible; }
+
+button { overflow: visible; }
+.notif-btn { overflow: visible !important; }
