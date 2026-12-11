@@ -128,3 +128,13 @@ export interface UploadHistory {
 
 export const getStatementHistory = () =>
   api.get<UploadHistory[]>('/expenses/statement/history').then((r) => r.data)
+
+// --- SMS Webhook ---
+export interface SmsWebhookResult {
+  added: number
+  expenses: { title: string; amount: number; category: string; date: string }[]
+  message: string
+}
+
+export const sendSmsWebhook = (sms_text: string) =>
+  api.post<SmsWebhookResult>('/expenses/sms-webhook', { sms_text }).then((r) => r.data)
